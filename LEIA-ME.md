@@ -5,7 +5,7 @@ São **dois aplicativos**, cada um em um único arquivo, que conversam entre si 
 | Arquivo | Onde fica | Para quê |
 |---|---|---|
 | `index.html` | Site publicado (o QR Code da mesa abre ele) | **App do cliente:** cardápio, pedido pelo celular e número da comanda |
-| `sistema-loja.html` | Computador do caixa | **App da empresa:** caixa, comandas do dia, cozinha, resumo do dia e QR Codes |
+| `sistema-loja.html` | Computador do caixa | **App da empresa:** caixa, comandas do dia, cozinha e resumo do dia |
 
 ## App do cliente (`index.html?mesa=5`)
 
@@ -24,7 +24,6 @@ PIN de acesso: **1234** (troque em `pinEquipe`, na seção CONFIGURAÇÃO do scr
 - **Comandas do dia:** lista de todas as comandas abertas e pagas, com busca por número, mesa ou nome.
 - **Cozinha:** painel Novos → Em preparo → Prontos, com alerta sonoro. Para um tablet na cozinha, abra `sistema-loja.html#cozinha`.
 - **Resumo do dia:** total recebido, comandas pagas, ticket médio, valores por forma de pagamento, mais vendidos e impressão do fechamento.
-- **QR Codes das mesas:** cole o endereço do cardápio publicado e imprima as plaquinhas.
 
 ## Modo demonstração x modo real
 
@@ -39,7 +38,6 @@ Para funcionar de verdade (celular do cliente → computador do caixa), conecte 
 5. Cole esse objeto no campo `firebase` da CONFIGURAÇÃO **nos dois arquivos** (`index.html` e `sistema-loja.html`). Eles precisam estar iguais.
 6. Publique o `index.html` (Vercel, Netlify ou GitHub Pages).
 7. No computador do caixa, abra o `sistema-loja.html` (pode ser direto do computador, com dois cliques, ou também publicado). O selo no canto passa de “MODO DEMO” para “ONLINE”.
-8. Em **QR Codes das mesas**, cole o endereço publicado do cardápio e imprima.
 
 ## Editar o cardápio
 
