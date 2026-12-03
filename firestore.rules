@@ -1,0 +1,36 @@
+rules_version = '2';
+// Regras do Firestore para o cardápio digital Grãos da Serra.
+// Permitem que o cardápio crie comandas/pedidos e que cozinha/caixa atualizem status,
+// validando o formato dos dados. Cole em: Firebase > Firestore Database > Regras.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    match /meta/contador {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(['dia', 'n'])
+                   && request.resource.data.n is int;
+    }
+
+    match /comandas/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.status == 'aberta'
+                    && request.resource.data.numero is int
+                    && request.resource.data.total == 0;
+      allow update: if request.resource.data.numero == resource.data.numero
+                    && request.resource.data.status in ['aberta', 'paga'];
+      allow delete: if false;
+    }
+
+    match /pedidos/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.status == 'novo'
+                    && request.resource.data.itens is list
+                    && request.resource.data.itens.size() > 0
+                    && request.resource.data.itens.size() < 60;
+      allow update: if request.resource.data.status in ['novo', 'preparo', 'pronto', 'entregue', 'cancelado']
+                    && request.resource.data.total == resource.data.total
+                    && request.resource.data.itens == resource.data.itens;
+      allow delete: if false;
+    }
+  }
+}
