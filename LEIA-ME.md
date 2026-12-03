@@ -1,45 +1,50 @@
-# Cardápio digital — Cafeteria Grãos da Serra
+# Cardápio digital + Sistema da loja — Cafeteria Grãos da Serra
 
-Site com cara de aplicativo: o cliente escaneia o QR Code da mesa, faz o pedido pelo celular, o pedido chega na cozinha na hora e ele paga no caixa informando o **número da comanda**.
+São **dois aplicativos**, cada um em um único arquivo, que conversam entre si pelas mesmas comandas:
 
-## Páginas
-
-Tudo fica em um único arquivo, o `index.html` (estilo, código, fotos e logo embutidos). A tela muda conforme o endereço:
-
-| Endereço | Quem usa | Para quê |
+| Arquivo | Onde fica | Para quê |
 |---|---|---|
-| `index.html?mesa=5` | Cliente | Cardápio, carrinho, envio do pedido e acompanhamento da comanda |
-| `index.html#cozinha` | Cozinha | Painel em tempo real: Novos → Em preparo → Prontos (com alerta sonoro) |
-| `index.html#caixa` | Caixa | Digita o nº da comanda, vê o pedido completo e o total, registra o pagamento e imprime recibo |
-| `index.html#qrcodes` | Dono | Gera e imprime as plaquinhas com o QR Code de cada mesa |
+| `index.html` | Site publicado (o QR Code da mesa abre ele) | **App do cliente:** cardápio, pedido pelo celular e número da comanda |
+| `sistema-loja.html` | Computador do caixa | **App da empresa:** caixa, comandas do dia, cozinha, resumo do dia e QR Codes |
 
-PIN da equipe (cozinha e caixa): **1234**. Troque no `index.html`, procurando por `pinEquipe` (seção CONFIGURAÇÃO do script).
+## App do cliente (`index.html?mesa=5`)
 
-## Como funciona a comanda
+1. O cliente escaneia o QR Code da mesa, monta o pedido e envia. O pedido vai direto para a cozinha.
+2. Ele recebe o **número da comanda** (ex.: #007), que reinicia todo dia. Se pedir de novo, tudo entra na mesma comanda.
+3. Ele acompanha o status (Recebido → Preparando → Pronto) e, depois de pagar, o celular mostra “PAGA”.
 
-1. O cliente envia o primeiro pedido e recebe um número (ex.: **#007**). O número reinicia todo dia.
-2. Ele pode pedir mais vezes, e tudo entra na mesma comanda.
-3. No caixa, a atendente digita o número, vê todos os pedidos com o valor total e confirma o pagamento (Pix, crédito, débito ou dinheiro com cálculo de troco; taxa de 10% opcional).
-4. O celular do cliente mostra “PAGA” na hora. Se ele quiser pedir de novo, abre uma nova comanda.
+## Sistema da loja (`sistema-loja.html`)
+
+PIN de acesso: **1234** (troque em `pinEquipe`, na seção CONFIGURAÇÃO do script, nos dois arquivos).
+
+- **Caixa:** digite o número da comanda (no teclado da tela ou do computador + Enter). Aparece o pedido completo com o total. Escolha Pix, Crédito, Débito ou Dinheiro (com cálculo de troco), taxa de 10% opcional, e confirme. Dá para imprimir pré-conta e recibo.
+  - **Adicionar itens:** lança produtos na comanda pelo caixa (também vão para a cozinha).
+  - **Nova comanda no balcão:** para quem pede direto no balcão, sem celular.
+  - **Cancelar pedido:** retira o pedido do total (pede confirmação).
+- **Comandas do dia:** lista de todas as comandas abertas e pagas, com busca por número, mesa ou nome.
+- **Cozinha:** painel Novos → Em preparo → Prontos, com alerta sonoro. Para um tablet na cozinha, abra `sistema-loja.html#cozinha`.
+- **Resumo do dia:** total recebido, comandas pagas, ticket médio, valores por forma de pagamento, mais vendidos e impressão do fechamento.
+- **QR Codes das mesas:** cole o endereço do cardápio publicado e imprima as plaquinhas.
 
 ## Modo demonstração x modo real
 
-Com `firebase: null` na seção CONFIGURAÇÃO do `index.html`, o app roda em **modo demo**: tudo fica salvo no próprio navegador. Para testar, abra `index.html?mesa=1`, `index.html#cozinha` e `index.html#caixa` em abas do **mesmo navegador**.
+Com `firebase: null` na CONFIGURAÇÃO, os dois apps rodam em **modo demo**: os dados ficam no próprio navegador. Para testar, abra `index.html?mesa=1` e `sistema-loja.html` no **mesmo navegador do mesmo computador**.
 
-Para funcionar **entre celulares, cozinha e caixa**, conecte o Firebase (plano gratuito):
+Para funcionar de verdade (celular do cliente → computador do caixa), conecte o Firebase (plano gratuito):
 
 1. Acesse https://console.firebase.google.com e crie um projeto (ex.: `graos-da-serra`).
-2. Menu **Firestore Database** → *Criar banco de dados* → modo produção → região `southamerica-east1` (São Paulo).
+2. **Firestore Database** → *Criar banco de dados* → modo produção → região `southamerica-east1` (São Paulo).
 3. Aba **Regras**: cole o conteúdo de `firestore.rules` e publique.
 4. Engrenagem → **Configurações do projeto** → *Seus apps* → ícone `</>` (Web) → registre o app e copie o objeto `firebaseConfig`.
-5. Cole esse objeto no `index.html`, no campo `firebase` da seção CONFIGURAÇÃO.
-6. Publique o site (Vercel, Netlify ou GitHub Pages). Não precisa de build: são arquivos estáticos.
-7. Abra `index.html#qrcodes` no site publicado, confira o endereço e imprima as plaquinhas.
+5. Cole esse objeto no campo `firebase` da CONFIGURAÇÃO **nos dois arquivos** (`index.html` e `sistema-loja.html`). Eles precisam estar iguais.
+6. Publique o `index.html` (Vercel, Netlify ou GitHub Pages).
+7. No computador do caixa, abra o `sistema-loja.html` (pode ser direto do computador, com dois cliques, ou também publicado). O selo no canto passa de “MODO DEMO” para “ONLINE”.
+8. Em **QR Codes das mesas**, cole o endereço publicado do cardápio e imprima.
 
 ## Editar o cardápio
 
-Todos os produtos, preços e opções estão no `index.html`, na seção CARDÁPIO do script (preços em centavos: `1590` = R$ 15,90). As fotos ficam embutidas no objeto `IMG`.
+Os produtos, preços e opções estão na seção CARDÁPIO do script (preços em centavos: `1590` = R$ 15,90). Ao mudar um preço, altere **nos dois arquivos**.
 
 ## Observação de segurança
 
-O PIN protege as telas da equipe contra curiosos, mas não é um login de verdade. Para uma loja com mais movimento, o próximo passo é ativar o Firebase Authentication para a equipe.
+O PIN protege o sistema da loja contra curiosos, mas não é um login de verdade. Para uma loja com mais movimento, o próximo passo é ativar o Firebase Authentication para a equipe.
